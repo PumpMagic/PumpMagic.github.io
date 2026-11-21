@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1b1f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Watch Out!</title>
+  <link rel="icon" href="assets/ball.jpg">
+  <style>
+    html, body { margin: 0; height: 100%; background: #1b1b1f; }
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: Arial, Helvetica, sans-serif; color: #9a9aa3;
+      touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+      overflow: hidden;
+    }
+    #stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    canvas {
+      background: #fff;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .6);
+      image-rendering: pixelated;
+      outline: none;
+      touch-action: none;
+    }
+    footer { margin-top: 12px; font-size: 12px; }
+
+    /* ---- touch controls (only on touch screens) ---- */
+    .ctl { display: none; }
+    body.touch .ctl { display: flex; }
+    body.touch footer { display: none; }
+    html:has(body.touch), body.touch { touch-action: none; overscroll-behavior: none; }
+    body.touch *:not(input) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #controls { width: 100%; justify-content: space-between; align-items: center; gap: 16px; padding: 0 8px; box-sizing: border-box; }
+    #pad, #jump, #mode {
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      border: 1.5px solid rgba(190, 235, 255, .45);
+      background: radial-gradient(circle at 35% 30%, rgba(120, 190, 240, .35), rgba(10, 30, 55, .85));
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, .15), 0 6px 18px rgba(0, 0, 0, .5);
+      color: #e8f7ff;
+    }
+    #pad { width: 176px; height: 80px; border-radius: 40px; display: flex; position: relative; }
+    #pad span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 30px; border-radius: 40px; transition: background .06s; }
+    #pad::after { content: ''; position: absolute; left: 50%; top: 18px; bottom: 18px; width: 1px; background: rgba(190, 235, 255, .3); }
+    #pad span.on, #jump.on { background: rgba(160, 225, 255, .35); }
+    #jump { width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: bold 15px Arial, sans-serif; letter-spacing: .5px; flex-direction: column; }
+    #jump b { font-size: 28px; line-height: 26px; }
+    #mode { position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); border-radius: 14px; padding: 6px 10px; font: bold 11px Arial, sans-serif; opacity: .8; }
+
+    /* leaderboard name entry */
+    #namebox {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(3, 10, 20, .55); z-index: 10;
+    }
+    #namebox[hidden] { display: none; }
+    #namebox form {
+      width: min(300px, calc(100vw - 32px)); box-sizing: border-box; padding: 18px;
+      border-radius: 14px; border: 1.5px solid rgba(190, 235, 255, .45);
+      background: linear-gradient(160deg, #173a57, #0b1d2e);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .6); color: #f2fbff;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #nametitle { font: bold 22px "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive; color: #ffd84a; }
+    #namebox label { font-size: 13px; color: #cfe8f8; }
+    #namebox input {
+      font: bold 18px Arial, sans-serif; padding: 10px 12px; border-radius: 8px;
+      border: 1.5px solid rgba(190, 235, 255, .5); background: rgba(255, 255, 255, .95); color: #0b1d2e;
+      -webkit-user-select: text; user-select: text;
+    }
+    #namebox .row { display: flex; gap: 10px; justify-content: flex-end; }
+    #namebox button {
+      font: bold 15px Arial, sans-serif; padding: 9px 18px; border-radius: 8px; cursor: pointer;
+      border: 1.5px solid rgba(190, 235, 255, .45); background: transparent; color: #e8f7ff;
+    }
+    #namebox button[type=submit] { background: #ffd84a; color: #2a1200; border-color: #ffd84a; }
+
+    /* phone on its side: controls on either side of the game */
+    @media (orientation: landscape) {
+      body.touch #stage { flex-direction: row; gap: 18px; }
+      body.touch #controls { display: contents; }
+      body.touch #pad { order: -1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" tabindex="0" aria-label="Watch Out game"></canvas>
+    <div id="controls" class="ctl">
+      <div id="pad" aria-label="Move left or right"><span data-key="ArrowLeft">&#9664;</span><span data-key="ArrowRight">&#9654;</span></div>
+      <div id="jump" aria-label="Jump"><b>&#9650;</b>JUMP</div>
+    </div>
+  </div>
+  <button id="mode" class="ctl" type="button">2005 look</button>
+  <div id="namebox" hidden>
+    <form>
+      <div id="nametitle">New score!</div>
+      <label for="nameinput">Your name for the leaderboard</label>
+      <input id="nameinput" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Name">
+      <div class="row">
+        <button type="button" id="nameskip">Skip</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+  <footer>Watch Out! &middot; YoshiGoopGames &middot; Daniel Spalding &amp; Ryan Conway, 2005</footer>
+  <script src="game.js"></script>
+</body>
+</html>
