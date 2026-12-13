@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Tinsel Trigger</title>
-    <script type="module" crossorigin src="./assets/index-BS5Oa5xm.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-zgAHA-hS.css">
+    <script type="module" crossorigin src="./assets/index-DhwJg3zI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C-FBf06L.css">
   </head>
-  <body>
+  <body class="loading">
     <canvas id="game"></canvas>
 
     <div id="hud" hidden>
@@ -26,11 +26,12 @@
       </div>
     </div>
 
-    <div id="card" hidden>
+    <!-- Starts out as the loading screen, so there's something to see while the game downloads. -->
+    <div id="card" class="title-screen loading">
       <div id="card-kicker"></div>
       <h1 id="card-title"></h1>
-      <p id="card-body"></p>
-      <div id="card-progress" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+      <p id="card-body">Loading…</p>
+      <div id="card-progress" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div id="card-progress-fill"></div>
       </div>
       <button id="card-action" class="menu-button" type="button" hidden></button>
