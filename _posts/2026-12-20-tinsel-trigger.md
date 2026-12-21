@@ -12,15 +12,17 @@ header:
 imgDir: /assets/img/tinseltrigger
 ---
 
-I made a silly Christmas game! You can play it by [clicking here][game]. Or clicking the picture below.
+I made a silly Christmas game. You can play it by [clicking here][game]. Or clicking the picture below.
 
 [![Tinsel Trigger title screen][title]][game]
 
 Your goal is to save the day in an increasingly frantic series of challenges. There are no instructions.
 
-I say "made" in the modern, spicy sense. I vibed it out with a combination of Neon, Opus, and Sol.
+I say "made" in the modern spicy sense. I vibed it out with Neon, Opus, and Sol.
 
-I'd write more about my rationale and experience, but then I wouldn't release it in time for Christmas. Maybe later. Merry Christmas!
+I'd write more about my rationale and experience, but then I wouldn't release it in time for Christmas. Maybe later.
+
+Merry Christmas!
 
 ![Tinsel Trigger Dollop minigame][dollop]
 
